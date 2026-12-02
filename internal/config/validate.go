@@ -82,7 +82,7 @@ func validatePayloadFormatVersion(c Config) error {
 		)
 	}
 
-	if c.PayloadFormatVersion < minimumPayloadFormatVersionForOwnersFlagUse && c.ServiceEnvironment != "" {
+	if c.PayloadFormatVersion < minimumPayloadFormatVersionForEnvironmentFlagUse && c.ServiceEnvironment != "" {
 		return fmt.Errorf(
 			"%w: %d; '%s' flag requires a minimum format version of %d",
 			ErrIncompatibleCertificateMetadataPayloadFormatVersion,
