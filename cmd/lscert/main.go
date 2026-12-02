@@ -287,12 +287,16 @@ func main() {
 	default:
 		// If a certificate chain was pulled from a file, we "found" it, if it
 		// was pulled from a server we "retrieved" it.
+		//
+		// We use the word "evaluated" to cover both cases.
 		var template string
 		switch {
 		case cfg.InputFilename != "":
-			template = "\n%s %d certs found in %s\n"
+			// template = "\n%s %d certs found in %s%s\n"
+			template = "\n%s %d certs evaluated for %s%s\n"
 		default:
-			template = "\n%s %d certs retrieved for %s\n"
+			// template = "- %s: %d certs retrieved for %s %s\n"
+			template = "- %s: %d certs evaluated for %s %s\n"
 		}
 
 		fmt.Printf(
