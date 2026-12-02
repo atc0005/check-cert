@@ -412,24 +412,48 @@ func main() {
 	// Prepend a baseline lead-in that summarizes the number of certificates
 	// retrieved and from which target host/IP Address.
 	defer func() {
+		var buffer strings.Builder
+
 		// If a certificate chain was pulled from a file, we "found" it, if it
 		// was pulled from a server we "retrieved" it.
 		//
-		// TODO: Alternatively, we could use the world "evaluated" to cover
-		// both cases?
-		var template string
-		switch {
-		case cfg.InputFilename != "":
-			template = "%d certs found in %s%s%s"
-		default:
-			template = "%d certs retrieved for %s%s%s"
-		}
+		// 		var template string
+		//
+		// 		switch {
+		// 		case cfg.InputFilename != "":
+		// 			template = "%d certs found in %s%s%s"
+		// 		default:
+		// 			template = "%d certs retrieved for %s %s%s"
+		// 		}
+		//
+		// We use the word "evaluated" to cover both cases.
+		template := "%d certs evaluated for %s %s"
 
-		plugin.LongServiceOutput = fmt.Sprintf(
+		_, _ = fmt.Fprintf(
+			&buffer,
 			template,
 			len(certChain),
 			certChainSource,
 			nagios.CheckOutputEOL,
+		)
+
+		if len(cfg.Owners()) > 0 {
+			_, _ = fmt.Fprintf(
+				&buffer,
+				"%sService Owners:%s%s",
+				nagios.CheckOutputEOL,
+				nagios.CheckOutputEOL,
+				nagios.CheckOutputEOL,
+			)
+
+			for _, owner := range cfg.Owners() {
+				fmt.Fprintf(&buffer, "  - %s%s", owner, nagios.CheckOutputEOL)
+			}
+		}
+
+		plugin.LongServiceOutput = fmt.Sprintf(
+			"%s%s",
+			buffer.String(),
 			plugin.LongServiceOutput,
 		)
 	}()
