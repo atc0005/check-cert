@@ -26,6 +26,45 @@ The following types of changes will be recorded in this file:
 
 - placeholder
 
+## [v0.26.0] - 2026-12-04
+
+### Added
+
+- (GH-440) Add `environment` flag to identify cert impact
+- (GH-453) Add list of service owners to plugin output
+- (GH-424) Add support for owners flag
+- (GH-466) Initial implementation of `Root` cert validation
+- (GH-460) Initial implementation of chain order validation
+- (GH-429) List Public Key Algorithm for evaluated certs
+
+### Changed
+
+- (GH-419) Build Image: Bump atc0005/go-ci from go-ci-oldstable-build-v0.23.28 to go-ci-oldstable-build-v0.23.30 in /dependabot/docker/builds
+- (GH-417) Go Dependency: Bump golang.org/x/sys from 0.49.0 to 0.50.0
+- (GH-425) Go Dependency: Bump github.com/atc0005/cert-payload from 0.9.0-alpha.3 to 0.9.0-alpha.4
+- (GH-443) Go Dependency: Bump github.com/atc0005/cert-payload from 0.9.0-alpha.6 to 0.10.0
+- (GH-430) Update `atc0005/cert-payload` to `v0.9.0-alpha.5`
+- (GH-438) Update `atc0005/cert-payload` to `v0.9.0-alpha.6`
+- (GH-456) Add explicit baseline priority for check results
+- (GH-457) Adjust ExpirationValidationResult priority
+- (GH-455) Clarify CertChainValidationResult output control
+- (GH-458) Clarify CertChainValidationResult.Priority
+- (GH-448) Clarify CertChainValidationResults.Err logic
+- (GH-459) Clarify CertChainValidationResults.IsSucceeded
+- (GH-454) Reduce verbosity of the `SANsListValidationResult.String` method
+- (GH-463) Refactor HasExpiringCert func to use variadic args
+- (GH-461) Refresh CertChainValidationResults output
+- (GH-462) Return ErrNoCertsFound error when chain is empty
+- (GH-435) Update `notify-service-by-email-verbose` cmd def
+- (GH-464) Update WARNING and CRITICAL state detection
+
+### Fixed
+
+- (GH-422) Fix multiValueStringFlag.Set func behavior
+- (GH-451) Fix validation logic for environment flag use
+- (GH-446) SANs List validation early exit when list is empty
+- (GH-447) Update textutils.PrintHeader header length logic
+
 ## [v0.25.10] - 2026-10-24
 
 ### Changed
@@ -2029,7 +2068,8 @@ certificate chain, expiration dates, etc).
 
 - Go modules support (vs classic `GOPATH` setup)
 
-[Unreleased]: https://github.com/atc0005/check-cert/compare/v0.25.10...HEAD
+[Unreleased]: https://github.com/atc0005/check-cert/compare/v0.26.0...HEAD
+[v0.26.0]: https://github.com/atc0005/check-cert/releases/tag/v0.26.0
 [v0.25.10]: https://github.com/atc0005/check-cert/releases/tag/v0.25.10
 [v0.25.9]: https://github.com/atc0005/check-cert/releases/tag/v0.25.9
 [v0.25.8]: https://github.com/atc0005/check-cert/releases/tag/v0.25.8
