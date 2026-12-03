@@ -336,7 +336,7 @@ func TestApplyValidationResults(t *testing.T) {
 
 		{
 			name:                   "DefaultChainOrderResults",
-			server:                 "www.example.com",
+			server:                 webserverExampleFQDN,
 			validateFlagsAndValues: []string{},
 			validateFunc:           config.Config.ApplyCertChainOrderValidationResults,
 
@@ -346,7 +346,7 @@ func TestApplyValidationResults(t *testing.T) {
 		},
 		{
 			name:   "IgnoreValidateChainOrderResults",
-			server: "www.example.com",
+			server: webserverExampleFQDN,
 			validateFlagsAndValues: []string{
 				"--" + config.IgnoreValidationResultFlag,
 				config.ValidationKeywordChainOrder,
@@ -356,7 +356,7 @@ func TestApplyValidationResults(t *testing.T) {
 		},
 		{
 			name:   "ApplyValidateChainOrderResults",
-			server: "www.example.com",
+			server: webserverExampleFQDN,
 			validateFlagsAndValues: []string{
 				"--" + config.ApplyValidationResultFlag,
 				config.ValidationKeywordChainOrder,

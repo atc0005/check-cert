@@ -370,50 +370,51 @@ func (covr ChainOrderValidationResult) StatusDetail() string {
 
 	switch {
 	case errors.Is(covr.err, ErrMisorderedCertificateChain):
-		detail.WriteString(
-			fmt.Sprintf(
-				"A misordered certificate chain was found!%s",
-				nagios.CheckOutputEOL,
-			),
+		_, _ = fmt.Fprintf(
+			&detail,
+			"A misordered certificate chain was found!%s",
+			nagios.CheckOutputEOL,
 		)
 
-		detail.WriteString(reorderChainAdvice(covr.certChain))
+		_, _ = fmt.Fprint(
+			&detail,
+			reorderChainAdvice(covr.certChain),
+		)
 
 	case errors.Is(covr.err, ErrIncompleteCertificateChain):
-		detail.WriteString(
-			fmt.Sprintf(
-				"An incomplete certificate chain was found (%d certs total).%s%s",
-				covr.TotalCerts(),
-				nagios.CheckOutputEOL,
-				nagios.CheckOutputEOL,
-			),
+		_, _ = fmt.Fprintf(
+			&detail,
+			"An incomplete certificate chain was found (%d certs total).%s%s",
+			covr.TotalCerts(),
+			nagios.CheckOutputEOL,
+			nagios.CheckOutputEOL,
 		)
 
-		detail.WriteString(incompleteChainAdvice(covr.certChain))
+		_, _ = fmt.Fprint(
+			&detail,
+			incompleteChainAdvice(covr.certChain),
+		)
 
 	// Catchall error handling
 	case covr.err != nil:
-		detail.WriteString(
-			fmt.Sprintf(
-				"An unexpected error occurred while performing chain order validation!%s",
-				nagios.CheckOutputEOL,
-			),
+		_, _ = fmt.Fprintf(
+			&detail,
+			"An unexpected error occurred while performing chain order validation!%s",
+			nagios.CheckOutputEOL,
 		)
 
-		detail.WriteString(
-			fmt.Sprintf(
-				"Please report the following error and provide a copy of your certificate chain for evaluation (e.g., see cpcert tool in this project).%s%s",
-				nagios.CheckOutputEOL,
-				nagios.CheckOutputEOL,
-			),
+		_, _ = fmt.Fprintf(
+			&detail,
+			"Please report the following error and provide a copy of your certificate chain for evaluation (e.g., see cpcert tool in this project).%s%s",
+			nagios.CheckOutputEOL,
+			nagios.CheckOutputEOL,
 		)
 
-		detail.WriteString(
-			fmt.Sprintf(
-				"Error: %q%s",
-				covr.err.Error(),
-				nagios.CheckOutputEOL,
-			),
+		_, _ = fmt.Fprintf(
+			&detail,
+			"Error: %q%s",
+			covr.err.Error(),
+			nagios.CheckOutputEOL,
 		)
 
 	// Success / OK scenario
@@ -519,14 +520,13 @@ func summarizeChainOrder(certChain []*x509.Certificate) string {
 
 	for idx, cert := range certChain {
 		chainPos := ChainPosition(cert, certChain)
-		chainOrderList.WriteString(
-			fmt.Sprintf(
-				template,
-				idx,
-				hostVal(cert),
-				chainPos,
-				nagios.CheckOutputEOL,
-			),
+		_, _ = fmt.Fprintf(
+			&chainOrderList,
+			template,
+			idx,
+			hostVal(cert),
+			chainPos,
+			nagios.CheckOutputEOL,
 		)
 	}
 
@@ -550,42 +550,41 @@ func reorderChainAdvice(certChain []*x509.Certificate) string {
 
 	var advice strings.Builder
 
-	advice.WriteString(
-		fmt.Sprintf(
-			"This issue is often caused by using the incorrect intermediates bundle (with reversed entries).%s",
-			nagios.CheckOutputEOL,
-		),
+	_, _ = fmt.Fprintf(
+		&advice,
+		"This issue is often caused by using the incorrect intermediates bundle (with reversed entries).%s",
+		nagios.CheckOutputEOL,
 	)
 
-	advice.WriteString(
-		fmt.Sprintf(
-			"It is recommended that you reorder the certificate chain to resolve this issue.%s%s",
-			nagios.CheckOutputEOL,
-			nagios.CheckOutputEOL,
-		),
+	_, _ = fmt.Fprintf(
+		&advice,
+		"It is recommended that you reorder the certificate chain to resolve this issue.%s%s",
+		nagios.CheckOutputEOL,
+		nagios.CheckOutputEOL,
 	)
 
-	advice.WriteString(
-		fmt.Sprintf(
-			"Current chain order:%s%s%s%s",
-			nagios.CheckOutputEOL,
-			nagios.CheckOutputEOL,
-			summarizeChainOrder(certChain),
-			nagios.CheckOutputEOL,
-		),
+	_, _ = fmt.Fprintf(
+		&advice,
+		"Current chain order:%s%s%s%s",
+		nagios.CheckOutputEOL,
+		nagios.CheckOutputEOL,
+		summarizeChainOrder(certChain),
+		nagios.CheckOutputEOL,
 	)
 
-	advice.WriteString(
-		fmt.Sprintf(
-			"Recommended chain order:%s%s%s%s",
-			nagios.CheckOutputEOL,
-			nagios.CheckOutputEOL,
-			summarizeFixedChainOrder(certChain),
-			nagios.CheckOutputEOL,
-		),
+	_, _ = fmt.Fprintf(
+		&advice,
+		"Recommended chain order:%s%s%s%s",
+		nagios.CheckOutputEOL,
+		nagios.CheckOutputEOL,
+		summarizeFixedChainOrder(certChain),
+		nagios.CheckOutputEOL,
 	)
 
-	advice.WriteString(certDownloadLinksAdvice(certChain))
+	_, _ = fmt.Fprint(
+		&advice,
+		certDownloadLinksAdvice(certChain),
+	)
 
 	// FIXME: Move this somewhere it can be used regardless of any actual
 	// chain ordering issue; ideally this would be noted if all chain elements
@@ -596,14 +595,14 @@ func reorderChainAdvice(certChain []*x509.Certificate) string {
 	// error condition once it becomes more unusual for cert chains to contain
 	// a root.
 	if HasRootCert(certChain) {
-		advice.WriteString(
-			fmt.Sprintf(
-				"%s%s%s",
-				nagios.CheckOutputEOL,
-				strings.TrimSpace(rootCertFoundAdvice),
-				nagios.CheckOutputEOL,
-			),
+		_, _ = fmt.Fprintf(
+			&advice,
+			"%s%s%s",
+			nagios.CheckOutputEOL,
+			strings.TrimSpace(rootCertFoundAdvice),
+			nagios.CheckOutputEOL,
 		)
+
 	}
 
 	return advice.String()
@@ -618,11 +617,10 @@ func incompleteChainAdvice(certChain []*x509.Certificate) string {
 
 	var advice strings.Builder
 
-	advice.WriteString(
-		fmt.Sprintf(
-			"This issue often occurs with Windows Servers when (newer) intermediates are missing from the certificate stores.%s",
-			nagios.CheckOutputEOL,
-		),
+	_, _ = fmt.Fprintf(
+		&advice,
+		"This issue often occurs with Windows Servers when (newer) intermediates are missing from the certificate stores.%s",
+		nagios.CheckOutputEOL,
 	)
 
 	hostValRef := func(chain []*x509.Certificate) string {
@@ -650,24 +648,25 @@ func incompleteChainAdvice(certChain []*x509.Certificate) string {
 
 	switch {
 	case firstCertType == certChainPositionLeafSelfSigned:
-		advice.WriteString(
-			fmt.Sprintf(
-				"It is recommended that you replace the %s certificate with a valid certificate chain.%s",
-				certChainPositionLeafSelfSigned,
-				nagios.CheckOutputEOL,
-			),
+		_, _ = fmt.Fprintf(
+			&advice,
+			"It is recommended that you replace the %s certificate with a valid certificate chain.%s",
+			certChainPositionLeafSelfSigned,
+			nagios.CheckOutputEOL,
 		)
 
 	case isMissingIntermediates:
-		advice.WriteString(
-			fmt.Sprintf(
-				"It is recommended that you configure the service%sto include the missing intermediates.%s",
-				hostValRef(certChain),
-				nagios.CheckOutputEOL,
-			),
+		_, _ = fmt.Fprintf(
+			&advice,
+			"It is recommended that you configure the service%sto include the missing intermediates.%s",
+			hostValRef(certChain),
+			nagios.CheckOutputEOL,
 		)
 
-		advice.WriteString(certDownloadLinksAdvice(certChain))
+		_, _ = fmt.Fprint(
+			&advice,
+			certDownloadLinksAdvice(certChain),
+		)
 
 	default:
 
@@ -687,8 +686,9 @@ func certDownloadLinksAdvice(certChain []*x509.Certificate) string {
 	var advice strings.Builder
 
 	if !HasLeafCert(certChain) {
-		advice.WriteString(
-			"NOTE: No leaf certs detected in given certificate chain;" +
+		_, _ = fmt.Fprint(
+			&advice,
+			"NOTE: No leaf certs detected in given certificate chain;"+
 				" is this an intermediates bundle that is being monitored?",
 		)
 	}
@@ -730,13 +730,12 @@ outerLoop:
 				)
 
 				if issuerContainsCAPrefix || issuedContainsCAPrefix {
-					advice.WriteString(
-						fmt.Sprintf(
-							"%s%s%s",
-							nagios.CheckOutputEOL,
-							adviceEntry.Advice,
-							nagios.CheckOutputEOL,
-						),
+					_, _ = fmt.Fprintf(
+						&advice,
+						"%s%s%s",
+						nagios.CheckOutputEOL,
+						adviceEntry.Advice,
+						nagios.CheckOutputEOL,
 					)
 
 					break outerLoop
