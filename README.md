@@ -591,16 +591,16 @@ and 15 days for the `CRITICAL` threshold:
 1. The certificate expiration date is checked and the very first match (in
    order) determines the status of the service check
     1. if the certificate expires *before* the current time, the status is
-       `EXPIRED`
+       `CRITICAL` (because the cert is `EXPIRED`)
     1. if the certificate expires *before* the CRITICAL threshold, the status
-       is `CRITICAL`
+       is `CRITICAL` (because the `CRITICAL` threshold is crossed)
     1. if the certificate expires *before* the WARNING threshold, the status
-       is `WARNING`
+       is `WARNING` (because the `WARNING` threshold is crossed)
     1. otherwise, the certificate is assumed to have a status of `OK`
 
 No rounding is performed.
 
-See GH-32 for additional info.
+See GH-11 for additional info.
 
 ### Asserting that expected Subject Alternate Names (SANs) are present
 
