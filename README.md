@@ -1802,8 +1802,7 @@ First, we obtain a cert. It's likely that there is already an abundant local
 collection of certificates available to review, but here is how you could
 fetch a leaf certificate from a remote system and then review it locally.
 
-Until GH-171 is implemented we use `openssl s_client` to fetch the leaf
-certificate for google.com:
+Here we use `openssl s_client` to fetch the leaf certificate for google.com:
 
 ```console
 $ echo -n | openssl s_client -connect www.google.com:443 -servername google.com | openssl x509 > google.com.cert
@@ -1814,6 +1813,15 @@ verify return:1
 depth=0 CN = *.google.com
 verify return:1
 DONE
+```
+
+Alternatively, you can use the `cpcert` tool provided by this project to perform the same task:
+
+```console
+$ cpcert --keep leaf --server www.google.com --output-filename google.com.cert
+OK: 3 certs retrieved for service running on www.google.com (142.251.154.119) at port 443 using host value "www.google.com":
+
+...
 ```
 
 We then use the `--filename` flag to review the cert:
@@ -2177,8 +2185,7 @@ First, we obtain a cert. It's likely that there is already an abundant local
 collection of certificates available to review, but here is how you could
 fetch a leaf certificate from a remote system and then review it locally.
 
-Until GH-171 is implemented we use `openssl s_client` to fetch the leaf
-certificate for google.com:
+Here we use `openssl s_client` to fetch the leaf certificate for google.com:
 
 ```console
 $ echo -n | openssl s_client -connect www.google.com:443 -servername google.com | openssl x509 > google.com.cert
@@ -2189,6 +2196,15 @@ verify return:1
 depth=0 CN = *.google.com
 verify return:1
 DONE
+```
+
+Alternatively, you can use the `cpcert` tool provided by this project to perform the same task:
+
+```console
+$ cpcert --keep leaf --server www.google.com --output-filename google.com.cert
+OK: 3 certs retrieved for service running on www.google.com (142.251.154.119) at port 443 using host value "www.google.com":
+
+...
 ```
 
 We then use the `--filename` flag to review the cert:
