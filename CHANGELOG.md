@@ -26,6 +26,18 @@ The following types of changes will be recorded in this file:
 
 - placeholder
 
+## [v0.27.0] - 2026-12-09
+
+### Added
+
+- (GH-478) Allow certs capture during TLS handshake failure
+
+### Fixed
+
+- (GH-475) Migrate golangci config to v2
+- (GH-471) README: Fix GH issue ref & tweak expiration status
+- (GH-473) README: Update s_client examples to mention cpcert
+
 ## [v0.26.0] - 2026-12-04
 
 ### Added
@@ -2068,7 +2080,8 @@ certificate chain, expiration dates, etc).
 
 - Go modules support (vs classic `GOPATH` setup)
 
-[Unreleased]: https://github.com/atc0005/check-cert/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/atc0005/check-cert/compare/v0.27.0...HEAD
+[v0.27.0]: https://github.com/atc0005/check-cert/releases/tag/v0.27.0
 [v0.26.0]: https://github.com/atc0005/check-cert/releases/tag/v0.26.0
 [v0.25.10]: https://github.com/atc0005/check-cert/releases/tag/v0.25.10
 [v0.25.9]: https://github.com/atc0005/check-cert/releases/tag/v0.25.9
