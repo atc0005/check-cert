@@ -237,7 +237,14 @@ func GetCerts(host string, ipAddr string, port int, timeout time.Duration, logge
 	// breaking SNI support when setting TLS client configuration.
 	host = strings.TrimSpace(host)
 
-	var certChain []*x509.Certificate
+	// This slice holds the certificates captured before the TLS handshake
+	// completes.
+	//
+	// It remains accessible even if Handshake() subsequently returns an
+	// error. If we do not experience a handshake error we'll populate this
+	// using the ConnectionState certificates retrieved after successful
+	// handshake.
+	var capturedCerts []*x509.Certificate
 
 	logger = logger.With().
 		Str("host", host).
@@ -246,7 +253,6 @@ func GetCerts(host string, ipAddr string, port int, timeout time.Duration, logge
 		Str("timeout", timeout.String()).
 		Logger()
 
-	logger.Debug().Msg("Connecting to remote server")
 	tlsConfig := tls.Config{
 		// Permit all known cipher suites for maximum compatibility with
 		// evaluated systems/services in order to evaluate certificate chains.
@@ -264,6 +270,45 @@ func GetCerts(host string, ipAddr string, port int, timeout time.Duration, logge
 		// Ignore security (gosec) linting warnings re this choice.
 		// nolint:gosec
 		InsecureSkipVerify: true,
+
+		// Capture the certificates as soon as Go processes the server
+		// Certificate message.
+		//
+		// This callback executes before the TLS handshake completes allowing
+		// for *potential* certificate retrieval even for scenarios where TLS
+		// handshakes fail.
+		VerifyPeerCertificate: func(rawCerts [][]byte, _ [][]*x509.Certificate) error {
+			logger.Debug().Msg("VerifyPeerCertificate callback invoked")
+			logger.Debug().Int("", len(rawCerts)).Msg("Raw certificates received")
+
+			// Clear any previously captured certificates.
+			capturedCerts = nil
+
+			for i, raw := range rawCerts {
+				cert, err := x509.ParseCertificate(raw)
+				if err != nil {
+					return fmt.Errorf(
+						"unable to parse certificate %d: %w",
+						i,
+						err,
+					)
+				}
+
+				capturedCerts = append(
+					capturedCerts,
+					cert,
+				)
+
+				logger.Debug().Msgf("Captured certificate %d: %s", i, cert.Subject)
+			}
+
+			// Returning nil allows the TLS handshake
+			// to continue without rejecting the chain.
+			return nil
+		},
+
+		SessionTicketsDisabled: true, // Satisfies G123 static check
+		ClientSessionCache:     nil,  // Ensures client never caches sessions
 
 		// ServerName is included in the client's handshake to support virtual
 		// hosting. Specifying the value here allows us to connect to a
@@ -284,40 +329,97 @@ func GetCerts(host string, ipAddr string, port int, timeout time.Duration, logge
 		MinVersion: tls.VersionTLS10,
 	}
 
-	// Create custom dialer with user-specified timeout value
-	dialer := &net.Dialer{
-		Timeout: timeout,
-	}
-
+	logger.Debug().Msg("Establishing TCP connection to remote server")
 	serverConnStr := net.JoinHostPort(ipAddr, strconv.Itoa(port))
-	conn, connErr := tls.DialWithDialer(dialer, "tcp", serverConnStr, &tlsConfig)
-	if connErr != nil {
+	tcpConn, tcpConnErr := net.DialTimeout(
+		"tcp",
+		serverConnStr,
+		timeout,
+	)
+	if tcpConnErr != nil {
 		// logger.Error().Err(connErr).Msgf("error connecting to server")
 		return nil, fmt.Errorf(
 			"error connecting to server (host: %s, IP: %s): %w",
 			host,
 			ipAddr,
-			connErr,
+			tcpConnErr,
 		)
 	}
 	logger.Debug().Msg("Connected")
 
-	// grab certificate chain as presented by remote peer
-	certChain = conn.ConnectionState().PeerCertificates
-	logger.Debug().
-		Int("certs", len(certChain)).
-		Msg("Retrieved certificate chain")
+	// Create the TLS client.
+	tlsConn := tls.Client(
+		tcpConn,
+		&tlsConfig,
+	)
+	defer func() {
+		// close connection once we're finished with it
+		if closeErr := tlsConn.Close(); closeErr != nil {
+			errMsg := "error closing connection to server"
+			logger.Error().Err(closeErr).Msg(errMsg)
+		}
+		logger.Debug().Msg("Successfully closed connection to server")
+	}()
 
-	// close connection once we're finished with it
-	if err := conn.Close(); err != nil {
-		errMsg := "error closing connection to server"
-		logger.Error().Err(err).Msg(errMsg)
-
-		return nil, fmt.Errorf("%s: %w", errMsg, err)
+	// Set a deadline for the handshake.
+	if deadlineErr := tlsConn.SetDeadline(time.Now().Add(timeout)); deadlineErr != nil {
+		return nil, fmt.Errorf("unable to set deadline: %w", deadlineErr)
 	}
-	logger.Debug().Msg("Successfully closed connection to server")
 
-	return certChain, nil
+	logger.Debug().Msg("Initiating TLS handshake")
+
+	// Attempt the TLS handshake.
+	//
+	// The host may reject the handshake after the certificates have already
+	// been captured.
+	handshakeErr := tlsConn.Handshake()
+
+	switch {
+	case handshakeErr != nil:
+		logger.Debug().Msgf("TLS handshake failed: %v", handshakeErr)
+
+		// Do not exit immediately.
+		//
+		// The VerifyPeerCertificate callback may already have captured the
+		// certificates.
+		logger.Debug().Msg("Checking for certificates captured before failure")
+
+		if len(capturedCerts) == 0 {
+			logger.Debug().Msg("No certificates were captured")
+
+			logger.Debug().Msg("The TLS handshake may have failed before Go processed the server certificates")
+
+			return nil, fmt.Errorf(
+				"failed to capture certificates before TLS handshake failure: %w",
+				handshakeErr,
+			)
+		}
+
+		logger.Debug().
+			Int("certs", len(capturedCerts)).
+			Msg("Retrieved certificate chain via callback despite TLS handshake failure")
+
+		return capturedCerts, nil
+
+	default:
+		logger.Debug().Msg("TLS handshake completed successfully")
+
+		// Retrieve negotiated TLS parameters.
+		state := tlsConn.ConnectionState()
+
+		// Fallback to ConnectionState certificates if the callback did not
+		// populate the slice.
+		if len(capturedCerts) == 0 {
+			capturedCerts = state.PeerCertificates
+		}
+
+		logger.Debug().
+			Int("certs", len(capturedCerts)).
+			Msg("Retrieved certificate chain")
+
+		return capturedCerts, nil
+	}
+
 }
 
 // IsCIDR indicates whether a specified string is a CIDR notation IP address
