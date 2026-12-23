@@ -67,7 +67,7 @@ func LookupCertExpMetadata(cert *x509.Certificate, certNumber int, certChain []*
 		return CertExpirationMetadata{}, fmt.Errorf(
 			"error calculating the number of days until the certificate %q expires: %w",
 			cert.Subject.CommonName,
-			expLookupErr,
+			expLookupErrPrecise,
 		)
 	}
 
