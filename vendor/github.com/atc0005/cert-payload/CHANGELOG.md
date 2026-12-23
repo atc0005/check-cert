@@ -31,6 +31,12 @@ The following types of changes will be recorded in this file:
 
 - placeholder
 
+## [v0.10.1] - 2026-12-19
+
+### Fixed
+
+- (GH-148) Fix shared.LookupCertExpMetadata error ref
+
 ## [v0.10.0] - 2026-11-21
 
 ### Added
@@ -152,6 +158,7 @@ generating an encoded certificate chain metadata payload for inclusion in
 plugin output.
 
 [Unreleased]: https://github.com/atc0005/cert-payload/compare/v0.10.0...HEAD
+[v0.10.1]: https://github.com/atc0005/cert-payload/releases/tag/v0.10.1
 [v0.10.0]: https://github.com/atc0005/cert-payload/releases/tag/v0.10.0
 [v0.9.0]: https://github.com/atc0005/cert-payload/releases/tag/v0.9.0
 [v0.8.0]: https://github.com/atc0005/cert-payload/releases/tag/v0.8.0
